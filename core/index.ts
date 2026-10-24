@@ -75,6 +75,7 @@ export default class XArray {
   static mapIf<T>(array: T[], condition: (value: T, index: number, array: T[]) => boolean, mapper: (value: T, index: number, array: T[]) => T) {
     return array.map((v, i, a) => {
       if (condition(v, i, a)) return mapper(v, i, a);
+      if (typeof v === 'object') return { ...v };
       return v;
     });
   }
