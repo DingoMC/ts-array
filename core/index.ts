@@ -93,8 +93,8 @@ export default class XArray {
    * @param propKey Key property to pick from
    * @returns Array of values under `propKey` property
    */
-  static pick<T extends object>(array: T[], propKey: keyof T) {
-    return array.map((v) => v[propKey]);
+  static pick<T extends object, K extends keyof T>(array: T[], propKey: K) {
+    return array.map((v) => v[propKey] as T[K]);
   }
 
   /**
