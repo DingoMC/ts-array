@@ -12,6 +12,7 @@
     "strict": true,
     "sourceMap": true,
     "noEmit": true,
+    "isolatedModules": true,
     "allowImportingTsExtensions": true
   },
   "exclude": ["node_modules", "**/node_modules/*"]

@@ -1,581 +1,336 @@
 import { describe, expect, test } from '@jest/globals';
-import XArray from '../core';
+import ArrayX from '../core';
 
-describe('XArray.sort', () => {
-  test('Sort asc 1', () => {
-    expect(XArray.toSortedNum([25, -5, 0, 1])).toStrictEqual([-5, 0, 1, 25]);
+const EXAMPLE_STRING_ARRAY = [
+  'foo',
+  'a',
+  'bar',
+  'baz',
+  'foo',
+  'qux',
+  'a',
+  'quux',
+  'corge',
+  'grault',
+  'garply',
+  'waldo',
+  'fred',
+  'plugh',
+  'xyzzy',
+  'thud',
+];
+const EXAMPLE_STRING_ARRAY_2 = ['foo', 'a', 'bar', 'baz', 'foo', 'sjkwkw', 'woprp', 'wkisns', 'e', 'a'];
+
+const EXAMPLE_OBJECT_ARRAY = [
+  { a: 1, b: 'foo', c: true },
+  { a: 2, b: 'bar', c: false },
+  { a: 3, b: 'baz', c: true },
+  { a: 1, b: 'foo', c: false },
+  { a: 2, b: 'bar', c: true },
+  { a: 5, b: 'baz', c: false },
+  { a: 1, b: 'foo', c: true },
+  { a: 2, b: 'ejjjw', c: false },
+  { a: 0, b: 'baz', c: true },
+];
+const EXAMPLE_OBJECT_ARRAY_2 = [
+  { a: 2, b: 'bar', c: false },
+  { a: 7, b: 'baz', c: false },
+  { a: 3, b: 'foo', c: true },
+  { a: 2, b: 'e', c: false },
+  { a: 5, b: 'baz', c: false },
+];
+
+describe('ArrayX.constructor', () => {
+  test('Empty', () => {
+    expect(new ArrayX<string>()).toStrictEqual([]);
   });
-  test('Sort asc 2', () => {
-    expect(XArray.toSortedNum([25, -5, 0, 0], 'asc')).toStrictEqual([-5, 0, 0, 25]);
+  test('Some items', () => {
+    expect(ArrayX.from('a', 'b', 'c')).toStrictEqual(['a', 'b', 'c']);
   });
-  test('Sort desc 1', () => {
-    expect(XArray.toSortedNum([25, -5, 0, 1], 'desc')).toStrictEqual([25, 1, 0, -5]);
+  test('From array', () => {
+    const a = ['a', 'b', 'c'];
+    expect(ArrayX.from(...a)).toStrictEqual(['a', 'b', 'c']);
   });
-  test('Sort desc 2', () => {
-    expect(XArray.toSortedNum([25, -5, 0, 0], 'desc')).toStrictEqual([25, 0, 0, -5]);
-  });
-  test('Sort 1 item', () => {
-    expect(XArray.toSortedNum([5])).toStrictEqual([5]);
-  });
-  test('Sort no items', () => {
-    expect(XArray.toSortedNum([])).toStrictEqual([]);
+  test('From another ArrayX object', () => {
+    const a = ArrayX.from('a', 'b', 'c');
+    expect(ArrayX.from(...a)).toStrictEqual(['a', 'b', 'c']);
   });
 });
 
-describe('XArray.sum', () => {
-  test('Sum', () => {
-    expect(XArray.sum([25, -5, 0, 1])).toBe(21);
+describe('ArrayX overrides concatenate', () => {
+  const a = ArrayX.from(...EXAMPLE_STRING_ARRAY);
+  test('Map then filter', () => {
+    expect(a.map((v) => v.length).filter((v) => v <= 3)).toStrictEqual([3, 1, 3, 3, 3, 3, 1]);
+    expect(a).toStrictEqual(EXAMPLE_STRING_ARRAY);
   });
-  test('Sum with custom init value', () => {
-    expect(XArray.sum([25, -5, 0, 1], 5)).toBe(26);
+  test('Slice then reverse', () => {
+    expect(a.slice(2, 5).toReversed()).toStrictEqual(['foo', 'baz', 'bar']);
+    expect(a).toStrictEqual(EXAMPLE_STRING_ARRAY);
   });
-  test('Sum 1 item', () => {
-    expect(XArray.sum([25])).toBe(25);
-  });
-  test('Sum 1 item 2', () => {
-    expect(XArray.sum([25], -5)).toBe(20);
-  });
-  test('Sum no items', () => {
-    expect(XArray.sum([])).toBe(0);
-  });
-  test('Sum no items 2', () => {
-    expect(XArray.sum([], 5)).toBe(5);
+  test('Splice then sort', () => {
+    expect(a.toSpliced(2, 10, 'g').toSorted()).toStrictEqual(['a', 'foo', 'fred', 'g', 'plugh', 'thud', 'xyzzy']);
+    expect(a).toStrictEqual(EXAMPLE_STRING_ARRAY);
   });
 });
 
-describe('XArray.mean', () => {
-  test('Mean', () => {
-    expect(XArray.mean([25, -5, 3, 1])).toBe(6);
+describe('ArrayX.count', () => {
+  const a = ArrayX.from(...EXAMPLE_STRING_ARRAY);
+  const b = new ArrayX<string>();
+  test('Non-empty, no condition', () => {
+    expect(a.count()).toStrictEqual(16);
+    expect(a).toStrictEqual(EXAMPLE_STRING_ARRAY);
   });
-  test('Mean with custom no items value', () => {
-    expect(XArray.mean([], 5)).toBe(5);
+  test('Non-empty, with condition', () => {
+    expect(a.count((v) => v.length <= 3)).toStrictEqual(7);
+    expect(a).toStrictEqual(EXAMPLE_STRING_ARRAY);
   });
-  test('Mean 1 item', () => {
-    expect(XArray.mean([25])).toBe(25);
+  test('Empty, no condition', () => {
+    expect(b.count()).toStrictEqual(0);
+    expect(b).toStrictEqual([]);
   });
-  test('Mean no items 2', () => {
-    expect(XArray.mean([])).toBe(0);
-  });
-});
-
-describe('XArray.product', () => {
-  test('Product', () => {
-    expect(XArray.product([5, -5, 1, 1])).toBe(-25);
-  });
-  test('Product with custom init value', () => {
-    expect(XArray.product([6, 5, 1, 2], 2)).toBe(120);
-  });
-  test('Product 1 item', () => {
-    expect(XArray.product([25])).toBe(25);
-  });
-  test('Product 1 item 2', () => {
-    expect(XArray.product([25], -5)).toBe(-125);
-  });
-  test('Product no items', () => {
-    expect(XArray.product([])).toBe(1);
-  });
-  test('Product no items 2', () => {
-    expect(XArray.product([], 0)).toBe(0);
+  test('Empty, with condition', () => {
+    expect(b.count((v) => v.length <= 3)).toStrictEqual(0);
+    expect(b).toStrictEqual([]);
   });
 });
 
-describe('XArray.count', () => {
-  test('Count all', () => {
-    expect(XArray.count([25, -5, 0, 1])).toBe(4);
-  });
-  test('Count v > 0', () => {
-    expect(XArray.count([25, -5, 0, 1], (v) => v > 0)).toBe(2);
-  });
-  test('Count v > 0 & index > 1', () => {
-    expect(XArray.count([25, -5, 0, 1], (v, i) => v > 0 && i > 1)).toBe(1);
-  });
-  test('Count v > mean(a)', () => {
-    expect(XArray.count([25, -5, 0, 1], (v, _, a) => v > XArray.mean(a))).toBe(1);
-  });
-});
-
-describe('XArray.mapIf', () => {
-  test('Simple abs', () => {
+describe('ArrayX.mapIf', () => {
+  const a = ArrayX.from(...EXAMPLE_STRING_ARRAY);
+  const b = ArrayX.from(...EXAMPLE_OBJECT_ARRAY);
+  const c = new ArrayX<string>();
+  test('strings', () => {
     expect(
-      XArray.mapIf(
-        [25, -5, 0, 1],
-        (v) => v < 0,
-        (v) => -v
+      a.mapIf(
+        (v) => v.length <= 3,
+        (v) => v.padStart(4, '-')
       )
-    ).toStrictEqual([25, 5, 0, 1]);
-  });
-  test('First item -7', () => {
-    expect(
-      XArray.mapIf(
-        [25, -5, 0, 1],
-        (_, i) => i === 0,
-        (v) => v - 7
-      )
-    ).toStrictEqual([18, -5, 0, 1]);
-  });
-  test('Invert first half', () => {
-    expect(
-      XArray.mapIf(
-        [25, -5, 0, 1],
-        (_, i, a) => i < a.length / 2,
-        (v) => -v
-      )
-    ).toStrictEqual([-25, 5, 0, 1]);
-  });
-});
-
-describe('XArray.pick', () => {
-  const example = [
-    { a: 1, b: 'foo', c: [1, 3] },
-    { a: 7, b: 'yes', c: [2] },
-    { a: 9, b: 'bar', c: [0, 2, 7] },
-  ];
-  test('Pick a', () => {
-    expect(XArray.pick(example, 'a')).toStrictEqual([1, 7, 9]);
-  });
-  test('Pick b', () => {
-    expect(XArray.pick(example, 'b')).toStrictEqual(['foo', 'yes', 'bar']);
-  });
-  test('Pick c', () => {
-    expect(XArray.pick(example, 'c')).toStrictEqual([[1, 3], [2], [0, 2, 7]]);
-  });
-});
-
-describe('XArray.pickProps', () => {
-  const example = [
-    { a: 1, b: 'foo', c: [1, 3] },
-    { a: 7, b: 'yes', c: [2] },
-    { a: 9, b: 'bar', c: [0, 2, 7] },
-  ];
-  test('Pick a', () => {
-    expect(XArray.pickProps(example, ['a'])).toStrictEqual([{ a: 1 }, { a: 7 }, { a: 9 }]);
-  });
-  test('Pick b', () => {
-    expect(XArray.pickProps(example, ['b'])).toStrictEqual([{ b: 'foo' }, { b: 'yes' }, { b: 'bar' }]);
-  });
-  test('Pick c', () => {
-    expect(XArray.pickProps(example, ['c'])).toStrictEqual([{ c: [1, 3] }, { c: [2] }, { c: [0, 2, 7] }]);
-  });
-  test('Pick ab', () => {
-    expect(XArray.pickProps(example, ['a', 'b'])).toStrictEqual([
-      { a: 1, b: 'foo' },
-      { a: 7, b: 'yes' },
-      { a: 9, b: 'bar' },
-    ]);
-  });
-  test('Pick bc', () => {
-    expect(XArray.pickProps(example, ['b', 'c'])).toStrictEqual([
-      { b: 'foo', c: [1, 3] },
-      { b: 'yes', c: [2] },
-      { b: 'bar', c: [0, 2, 7] },
-    ]);
-  });
-  test('Pick ac', () => {
-    expect(XArray.pickProps(example, ['a', 'c'])).toStrictEqual([
-      { a: 1, c: [1, 3] },
-      { a: 7, c: [2] },
-      { a: 9, c: [0, 2, 7] },
-    ]);
-  });
-  test('Pick abc', () => {
-    expect(XArray.pickProps(example, ['a', 'b', 'c'])).toStrictEqual([
-      { a: 1, b: 'foo', c: [1, 3] },
-      { a: 7, b: 'yes', c: [2] },
-      { a: 9, b: 'bar', c: [0, 2, 7] },
-    ]);
-  });
-  test('Pick None', () => {
-    expect(XArray.pickProps(example, [])).toStrictEqual([{}, {}, {}]);
-  });
-});
-
-describe('XArray.unique', () => {
-  test('Already unique', () => {
-    expect(XArray.unique([25, -5, 0, 1])).toStrictEqual([25, -5, 0, 1]);
-  });
-  test('Duplicates', () => {
-    expect(XArray.unique([25, -5, 0, -5])).toStrictEqual([25, -5, 0]);
-  });
-  test('Duplicates 2', () => {
-    expect(XArray.unique([25, -5, 25, -5])).toStrictEqual([25, -5]);
-  });
-  test('All same', () => {
-    expect(XArray.unique([5, 5, 5, 5])).toStrictEqual([5]);
-  });
-  test('Single item', () => {
-    expect(XArray.unique(['foo'])).toStrictEqual(['foo']);
-  });
-  test('Empty array', () => {
-    expect(XArray.unique([])).toStrictEqual([]);
-  });
-});
-
-describe('XArray.hasDuplicates', () => {
-  test('Already unique', () => {
-    expect(XArray.hasDuplicates([25, -5, 0, 1])).toBe(false);
-  });
-  test('Duplicates', () => {
-    expect(XArray.hasDuplicates([25, -5, 0, -5])).toBe(true);
-  });
-  test('Duplicates 2', () => {
-    expect(XArray.hasDuplicates([25, -5, 25, -5])).toBe(true);
-  });
-  test('All same', () => {
-    expect(XArray.hasDuplicates([5, 5, 5, 5])).toBe(true);
-  });
-  test('Single item', () => {
-    expect(XArray.hasDuplicates(['foo'])).toBe(false);
-  });
-  test('Empty array', () => {
-    expect(XArray.hasDuplicates([])).toBe(false);
-  });
-});
-
-describe('XArray.unique (deep)', () => {
-  test('Already unique', () => {
-    expect(
-      XArray.unique([
-        { a: 1, b: 'foo', c: [1, 3] },
-        { a: 7, b: 'foo', c: [2] },
-        { a: 9, b: 'bar', c: [0, 2, 7] },
-      ])
     ).toStrictEqual([
-      { a: 1, b: 'foo', c: [1, 3] },
-      { a: 7, b: 'foo', c: [2] },
-      { a: 9, b: 'bar', c: [0, 2, 7] },
+      '-foo',
+      '---a',
+      '-bar',
+      '-baz',
+      '-foo',
+      '-qux',
+      '---a',
+      'quux',
+      'corge',
+      'grault',
+      'garply',
+      'waldo',
+      'fred',
+      'plugh',
+      'xyzzy',
+      'thud',
     ]);
+    expect(a).toStrictEqual(EXAMPLE_STRING_ARRAY);
   });
-  test('Duplicate', () => {
+  test('objects', () => {
     expect(
-      XArray.unique([
-        { a: 1, b: 'foo', c: [1, 3] },
-        { a: 7, b: 'yes', c: [2] },
-        { a: 1, b: 'foo', c: [1, 3] },
-      ])
+      b.mapIf(
+        (v) => v.a <= 2,
+        (v) => ({ ...v, a: v.a + 3 })
+      )
     ).toStrictEqual([
-      { a: 1, b: 'foo', c: [1, 3] },
-      { a: 7, b: 'yes', c: [2] },
+      { a: 4, b: 'foo', c: true },
+      { a: 5, b: 'bar', c: false },
+      { a: 3, b: 'baz', c: true },
+      { a: 4, b: 'foo', c: false },
+      { a: 5, b: 'bar', c: true },
+      { a: 5, b: 'baz', c: false },
+      { a: 4, b: 'foo', c: true },
+      { a: 5, b: 'ejjjw', c: false },
+      { a: 3, b: 'baz', c: true },
     ]);
+    expect(b).toStrictEqual(EXAMPLE_OBJECT_ARRAY);
   });
-  test('All same', () => {
+  test('Empty', () => {
     expect(
-      XArray.unique([
-        { a: 1, b: 'foo', c: [1, 3] },
-        { a: 1, b: 'foo', c: [1, 3] },
-        { a: 1, b: 'foo', c: [1, 3] },
-      ])
-    ).toStrictEqual([{ a: 1, b: 'foo', c: [1, 3] }]);
-  });
-  test('Single item', () => {
-    expect(XArray.unique([{ a: 1, b: 'foo', c: [1, 3] }])).toStrictEqual([{ a: 1, b: 'foo', c: [1, 3] }]);
+      c.mapIf(
+        (v) => v.length <= 3,
+        (v) => v.padStart(4, '-')
+      )
+    ).toStrictEqual([]);
+    expect(c).toStrictEqual([]);
   });
 });
 
-describe('XArray.countOccurences', () => {
-  test('All unique', () => {
-    expect(XArray.countOccurences([25, -5, 0, 1])).toStrictEqual([
-      { count: 1, value: 25 },
-      { count: 1, value: -5 },
-      { count: 1, value: 0 },
-      { count: 1, value: 1 },
+describe('ArrayX.unique', () => {
+  const a = ArrayX.from(...EXAMPLE_STRING_ARRAY);
+  const b = ArrayX.from(...EXAMPLE_OBJECT_ARRAY);
+  const c = new ArrayX<string>();
+  test('Non-empty, string', () => {
+    expect(a.unique()).toStrictEqual([
+      'foo',
+      'a',
+      'bar',
+      'baz',
+      'qux',
+      'quux',
+      'corge',
+      'grault',
+      'garply',
+      'waldo',
+      'fred',
+      'plugh',
+      'xyzzy',
+      'thud',
     ]);
+    expect(a).toStrictEqual(EXAMPLE_STRING_ARRAY);
   });
-  test('Duplicates', () => {
-    expect(XArray.countOccurences([25, -5, 25, -5])).toStrictEqual([
-      { count: 2, value: 25 },
-      { count: 2, value: -5 },
+  test('Non-empty, object', () => {
+    expect(b.unique()).toStrictEqual([
+      { a: 1, b: 'foo', c: true },
+      { a: 2, b: 'bar', c: false },
+      { a: 3, b: 'baz', c: true },
+      { a: 1, b: 'foo', c: false },
+      { a: 2, b: 'bar', c: true },
+      { a: 5, b: 'baz', c: false },
+      { a: 2, b: 'ejjjw', c: false },
+      { a: 0, b: 'baz', c: true },
     ]);
+    expect(b).toStrictEqual(EXAMPLE_OBJECT_ARRAY);
   });
-  test('All same', () => {
-    expect(XArray.countOccurences([5, 5, 5, 5])).toStrictEqual([{ count: 4, value: 5 }]);
-  });
-  test('Single item', () => {
-    expect(XArray.countOccurences(['foo'])).toStrictEqual([{ count: 1, value: 'foo' }]);
-  });
-  test('Empty array', () => {
-    expect(XArray.countOccurences([])).toStrictEqual([]);
+  test('Empty', () => {
+    expect(c.unique()).toStrictEqual([]);
+    expect(c).toStrictEqual([]);
   });
 });
 
-describe('XArray.countOccurences (deep)', () => {
-  test('All unique', () => {
-    expect(
-      XArray.countOccurences([
-        { a: 1, b: 'foo', c: [1, 3] },
-        { a: 7, b: 'foo', c: [2] },
-        { a: 9, b: 'bar', c: [0, 2, 7] },
-      ])
-    ).toStrictEqual([
-      { value: { a: 1, b: 'foo', c: [1, 3] }, count: 1 },
-      { value: { a: 7, b: 'foo', c: [2] }, count: 1 },
-      { value: { a: 9, b: 'bar', c: [0, 2, 7] }, count: 1 },
+describe('ArrayX.countOccurences', () => {
+  const a = ArrayX.from(...EXAMPLE_STRING_ARRAY.slice(0, 7));
+  const b = ArrayX.from(...EXAMPLE_OBJECT_ARRAY);
+  const c = new ArrayX<string>();
+  test('Non-empty, string', () => {
+    expect(a.countOccurences()).toStrictEqual([
+      { value: 'foo', count: 2 },
+      { value: 'a', count: 2 },
+      { value: 'bar', count: 1 },
+      { value: 'baz', count: 1 },
+      { value: 'qux', count: 1 },
     ]);
+    expect(a).toStrictEqual(EXAMPLE_STRING_ARRAY.slice(0, 7));
   });
-  test('Duplicate', () => {
-    expect(
-      XArray.countOccurences([
-        { a: 1, b: 'foo', c: [1, 3] },
-        { a: 7, b: 'yes', c: [2] },
-        { a: 1, b: 'foo', c: [1, 3] },
-      ])
-    ).toStrictEqual([
-      { value: { a: 1, b: 'foo', c: [1, 3] }, count: 2 },
-      { value: { a: 7, b: 'yes', c: [2] }, count: 1 },
+  test('Non-empty, object', () => {
+    expect(b.countOccurences()).toStrictEqual([
+      { value: { a: 1, b: 'foo', c: true }, count: 2 },
+      { value: { a: 2, b: 'bar', c: false }, count: 1 },
+      { value: { a: 3, b: 'baz', c: true }, count: 1 },
+      { value: { a: 1, b: 'foo', c: false }, count: 1 },
+      { value: { a: 2, b: 'bar', c: true }, count: 1 },
+      { value: { a: 5, b: 'baz', c: false }, count: 1 },
+      { value: { a: 2, b: 'ejjjw', c: false }, count: 1 },
+      { value: { a: 0, b: 'baz', c: true }, count: 1 },
     ]);
+    expect(b).toStrictEqual(EXAMPLE_OBJECT_ARRAY);
   });
-  test('All same', () => {
-    expect(
-      XArray.countOccurences([
-        { a: 1, b: 'foo', c: [1, 3] },
-        { a: 1, b: 'foo', c: [1, 3] },
-        { a: 1, b: 'foo', c: [1, 3] },
-      ])
-    ).toStrictEqual([{ value: { a: 1, b: 'foo', c: [1, 3] }, count: 3 }]);
-  });
-  test('Single item', () => {
-    expect(XArray.countOccurences([{ a: 1, b: 'foo', c: [1, 3] }])).toStrictEqual([{ value: { a: 1, b: 'foo', c: [1, 3] }, count: 1 }]);
+  test('Empty', () => {
+    expect(c.countOccurences()).toStrictEqual([]);
+    expect(c).toStrictEqual([]);
   });
 });
 
-describe('XArray.intersection', () => {
-  test('No overlap', () => {
-    expect(XArray.intersection([1, 2, 3, 4], [5, 6, 7, 8])).toStrictEqual([]);
+describe('ArrayX.dominant', () => {
+  const a = ArrayX.from(...EXAMPLE_STRING_ARRAY);
+  const b = ArrayX.from(...EXAMPLE_OBJECT_ARRAY);
+  const c = new ArrayX<string>();
+  test('Non-empty, string', () => {
+    expect(a.dominant()).toStrictEqual(['foo', 'a']);
+    expect(a).toStrictEqual(EXAMPLE_STRING_ARRAY);
   });
-  test('Single overlap', () => {
-    expect(XArray.intersection([1, 5, 3, 4], [5, 6, 7, 8])).toStrictEqual([5]);
+  test('Non-empty, object', () => {
+    expect(b.dominant()).toStrictEqual([{ a: 1, b: 'foo', c: true }]);
+    expect(b).toStrictEqual(EXAMPLE_OBJECT_ARRAY);
   });
-  test('2 overlaps', () => {
-    expect(XArray.intersection([1, 5, 3, 4], [5, 6, 1, 8])).toStrictEqual([1, 5]);
-  });
-  test('Single overlap x2', () => {
-    expect(XArray.intersection([1, 5, 3, 5], [5, 6, 7, 8])).toStrictEqual([5]);
-  });
-  test('Full overlap', () => {
-    expect(XArray.intersection([5, 6, 7, 8], [5, 6, 7, 8])).toStrictEqual([5, 6, 7, 8]);
-  });
-  test('Different lengths', () => {
-    expect(XArray.intersection([5, 5, 5, 5], [5])).toStrictEqual([5]);
-  });
-  test('One is empty', () => {
-    expect(XArray.intersection([], [1, 2, 3, 4])).toStrictEqual([]);
+  test('Empty', () => {
+    expect(c.dominant()).toStrictEqual([]);
+    expect(c).toStrictEqual([]);
   });
 });
 
-describe('XArray.sumProps', () => {
-  test('Normal', () => {
-    expect(
-      XArray.sumProps([
-        { a: 1, b: 'foo', c: 2 },
-        { a: 3, b: 'bar', c: 4 },
-        { a: 5, b: 'woo', c: 6 },
-      ])
-    ).toStrictEqual({ a: 9, c: 12 });
+describe('ArrayX.intersection', () => {
+  const a1 = ArrayX.from(...EXAMPLE_STRING_ARRAY);
+  const a2 = ArrayX.from(...EXAMPLE_STRING_ARRAY_2);
+  const b1 = ArrayX.from(...EXAMPLE_OBJECT_ARRAY);
+  const b2 = ArrayX.from(...EXAMPLE_OBJECT_ARRAY_2);
+  const c = new ArrayX<string>();
+  test('Non-empty, string', () => {
+    expect(a1.intersection(a2)).toStrictEqual(['foo', 'a', 'bar', 'baz']);
+    expect(a1).toStrictEqual(EXAMPLE_STRING_ARRAY);
+    expect(a2).toStrictEqual(EXAMPLE_STRING_ARRAY_2);
   });
-  test('a has null', () => {
-    expect(
-      XArray.sumProps([
-        { a: 1, b: 'foo', c: 2 },
-        { a: 3, b: 'bar', c: 4 },
-        { a: null, b: 'woo', c: 6 },
-      ])
-    ).toStrictEqual({ a: 4, c: 12 });
+  test('Non-empty, object', () => {
+    expect(b1.intersection(b2)).toStrictEqual([
+      { a: 2, b: 'bar', c: false },
+      { a: 5, b: 'baz', c: false },
+    ]);
+    expect(b1).toStrictEqual(EXAMPLE_OBJECT_ARRAY);
+    expect(b2).toStrictEqual(EXAMPLE_OBJECT_ARRAY_2);
   });
-  test('c has undefined', () => {
-    expect(
-      XArray.sumProps([
-        { a: 1, b: 'foo', c: 2 },
-        { a: 3, b: 'bar', c: 4 },
-        { a: 5, b: 'woo', c: undefined },
-      ])
-    ).toStrictEqual({ a: 9, c: 6 });
+  test('Empty source', () => {
+    expect(c.intersection(a1)).toStrictEqual([]);
+    expect(c).toStrictEqual([]);
   });
-  test('a, c has null', () => {
-    expect(
-      XArray.sumProps([
-        { a: 1, b: 'foo', c: 2 },
-        { a: 3, b: 'bar', c: null },
-        { a: null, b: 'woo', c: 6 },
-      ])
-    ).toStrictEqual({ a: 4, c: 8 });
+  test('Empty target', () => {
+    expect(a1.intersection(c)).toStrictEqual([]);
+    expect(c).toStrictEqual([]);
   });
-  test('No numeric props', () => {
-    expect(
-      XArray.sumProps([
-        { a: 'x', b: 'foo' },
-        { a: 'y', b: 'bar' },
-        { a: null, b: 'woo' },
-      ])
-    ).toStrictEqual({});
-  });
-  test('Empty array', () => {
-    expect(XArray.sumProps([])).toStrictEqual({});
+  test('Empty both', () => {
+    expect(c.intersection(c)).toStrictEqual([]);
+    expect(c).toStrictEqual([]);
   });
 });
 
-describe('XArray.symmetricDifference', () => {
-  test('No overlap', () => {
-    expect(XArray.symmetricDifference([1, 2, 3, 4], [5, 6, 7, 8])).toStrictEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+describe('ArrayX.symmetricDifference', () => {
+  const a1 = ArrayX.from(...EXAMPLE_STRING_ARRAY);
+  const a2 = ArrayX.from(...EXAMPLE_STRING_ARRAY_2);
+  const b1 = ArrayX.from(...EXAMPLE_OBJECT_ARRAY);
+  const b2 = ArrayX.from(...EXAMPLE_OBJECT_ARRAY_2);
+  const c = new ArrayX<string>();
+  test('Non-empty, string', () => {
+    expect(a1.symmetricDifference(a2)).toStrictEqual([
+      'qux',
+      'quux',
+      'corge',
+      'grault',
+      'garply',
+      'waldo',
+      'fred',
+      'plugh',
+      'xyzzy',
+      'thud',
+      'sjkwkw',
+      'woprp',
+      'wkisns',
+      'e',
+    ]);
+    expect(a1).toStrictEqual(EXAMPLE_STRING_ARRAY);
+    expect(a2).toStrictEqual(EXAMPLE_STRING_ARRAY_2);
   });
-  test('Single overlap', () => {
-    expect(XArray.symmetricDifference([1, 5, 3, 4], [5, 6, 7, 8])).toStrictEqual([1, 3, 4, 6, 7, 8]);
+  test('Non-empty, object', () => {
+    expect(b1.symmetricDifference(b2)).toStrictEqual([
+      { a: 1, b: 'foo', c: true },
+      { a: 3, b: 'baz', c: true },
+      { a: 1, b: 'foo', c: false },
+      { a: 2, b: 'bar', c: true },
+      { a: 2, b: 'ejjjw', c: false },
+      { a: 0, b: 'baz', c: true },
+      { a: 7, b: 'baz', c: false },
+      { a: 3, b: 'foo', c: true },
+      { a: 2, b: 'e', c: false },
+    ]);
+    expect(b1).toStrictEqual(EXAMPLE_OBJECT_ARRAY);
+    expect(b2).toStrictEqual(EXAMPLE_OBJECT_ARRAY_2);
   });
-  test('2 overlaps', () => {
-    expect(XArray.symmetricDifference([1, 5, 3, 4], [5, 6, 1, 8])).toStrictEqual([3, 4, 6, 8]);
+  test('Empty source', () => {
+    expect(c.symmetricDifference(a1)).toStrictEqual([...a1.unique()]);
+    expect(c).toStrictEqual([]);
   });
-  test('Single overlap x2', () => {
-    expect(XArray.symmetricDifference([1, 5, 3, 5], [5, 6, 7, 8])).toStrictEqual([1, 3, 6, 7, 8]);
+  test('Empty target', () => {
+    expect(a1.symmetricDifference(c)).toStrictEqual([...a1.unique()]);
+    expect(c).toStrictEqual([]);
   });
-  test('Full overlap', () => {
-    expect(XArray.symmetricDifference([5, 6, 7, 8], [5, 6, 7, 8])).toStrictEqual([]);
-  });
-  test('Different lengths', () => {
-    expect(XArray.symmetricDifference([5, 3, 5, 2], [5])).toStrictEqual([3, 2]);
-  });
-  test('One is empty', () => {
-    expect(XArray.symmetricDifference([], [1, 2, 3, 4])).toStrictEqual([1, 2, 3, 4]);
-  });
-  test('Both is empty', () => {
-    expect(XArray.symmetricDifference([], [])).toStrictEqual([]);
-  });
-});
-
-describe('XArray.toObject', () => {
-  test('Simple', () => {
-    expect(
-      XArray.toObject(
-        [
-          { id: 1, a: 2, b: 'foo' },
-          { id: 2, a: 2, b: 'bar' },
-          { id: 3, a: 3, b: 'woo' },
-        ],
-        'id'
-      )
-    ).toStrictEqual({
-      '1': { id: 1, a: 2, b: 'foo' },
-      '2': { id: 2, a: 2, b: 'bar' },
-      '3': { id: 3, a: 3, b: 'woo' },
-    });
-  });
-  test('Simple 2', () => {
-    expect(
-      XArray.toObject(
-        [
-          { id: 1, a: 2, b: 'foo' },
-          { id: 2, a: 2, b: 'bar' },
-          { id: 3, a: 3, b: 'woo' },
-        ],
-        'b'
-      )
-    ).toStrictEqual({
-      foo: { id: 1, a: 2, b: 'foo' },
-      bar: { id: 2, a: 2, b: 'bar' },
-      woo: { id: 3, a: 3, b: 'woo' },
-    });
-  });
-  test('Duplicate property', () => {
-    expect(
-      XArray.toObject(
-        [
-          { id: 1, a: 2, b: 'foo' },
-          { id: 2, a: 2, b: 'bar' },
-          { id: 3, a: 3, b: 'woo' },
-        ],
-        'a'
-      )
-    ).toStrictEqual({
-      '2': { id: 2, a: 2, b: 'bar' },
-      '3': { id: 3, a: 3, b: 'woo' },
-    });
-  });
-  test('All ids same', () => {
-    expect(
-      XArray.toObject(
-        [
-          { id: 1, a: 2, b: 'foo' },
-          { id: 1, a: 2, b: 'bar' },
-          { id: 1, a: 3, b: 'woo' },
-        ],
-        'id'
-      )
-    ).toStrictEqual({
-      '1': { id: 1, a: 3, b: 'woo' },
-    });
-  });
-  test('No items', () => {
-    expect(XArray.toObject([] as { id: number; a: number; b: string }[], 'id')).toStrictEqual({});
-  });
-});
-
-describe('XArray.toObjectMulti', () => {
-  test('Simple', () => {
-    expect(
-      XArray.toObjectMulti(
-        [
-          { id: 1, a: 2, b: 'foo' },
-          { id: 2, a: 2, b: 'bar' },
-          { id: 3, a: 3, b: 'woo' },
-        ],
-        'id'
-      )
-    ).toStrictEqual({
-      '1': [{ id: 1, a: 2, b: 'foo' }],
-      '2': [{ id: 2, a: 2, b: 'bar' }],
-      '3': [{ id: 3, a: 3, b: 'woo' }],
-    });
-  });
-  test('Simple 2', () => {
-    expect(
-      XArray.toObjectMulti(
-        [
-          { id: 1, a: 2, b: 'foo' },
-          { id: 2, a: 2, b: 'bar' },
-          { id: 3, a: 3, b: 'woo' },
-        ],
-        'b'
-      )
-    ).toStrictEqual({
-      foo: [{ id: 1, a: 2, b: 'foo' }],
-      bar: [{ id: 2, a: 2, b: 'bar' }],
-      woo: [{ id: 3, a: 3, b: 'woo' }],
-    });
-  });
-  test('Duplicate property', () => {
-    expect(
-      XArray.toObjectMulti(
-        [
-          { id: 1, a: 2, b: 'foo' },
-          { id: 2, a: 2, b: 'bar' },
-          { id: 3, a: 3, b: 'woo' },
-        ],
-        'a'
-      )
-    ).toStrictEqual({
-      '2': [
-        { id: 1, a: 2, b: 'foo' },
-        { id: 2, a: 2, b: 'bar' },
-      ],
-      '3': [{ id: 3, a: 3, b: 'woo' }],
-    });
-  });
-  test('All ids same', () => {
-    expect(
-      XArray.toObjectMulti(
-        [
-          { id: 1, a: 2, b: 'foo' },
-          { id: 1, a: 2, b: 'bar' },
-          { id: 1, a: 3, b: 'woo' },
-        ],
-        'id'
-      )
-    ).toStrictEqual({
-      '1': [
-        { id: 1, a: 2, b: 'foo' },
-        { id: 1, a: 2, b: 'bar' },
-        { id: 1, a: 3, b: 'woo' },
-      ],
-    });
-  });
-  test('No items', () => {
-    expect(XArray.toObjectMulti([] as { id: number; a: number; b: string }[], 'id')).toStrictEqual({});
+  test('Empty both', () => {
+    expect(c.symmetricDifference(c)).toStrictEqual([]);
+    expect(c).toStrictEqual([]);
   });
 });
